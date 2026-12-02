@@ -8,7 +8,6 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, nullable=False)
 
     # Each email must be unique because users log in with email.
     email = Column(String, unique=True, index=True, nullable=False)

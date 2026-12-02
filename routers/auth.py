@@ -21,7 +21,6 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     # Create a database user.
     # The password is hashed before it is stored.
     db_user = models.User(
-        username=user.username,
         email=user.email,
         hashed_password=hash_password(user.password)
     )
