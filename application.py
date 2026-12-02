@@ -13,6 +13,10 @@ def create_app(db_engine=engine):
 
     @app.get("/")
     def home():
-        return {"message": "Week 4 auth API is running"}
+        return {"message": "Piazza is running"}
 
+    @app.get("/health")
+    def health():
+        return {"message": "Piazza is healthy"}
+    
     return app
