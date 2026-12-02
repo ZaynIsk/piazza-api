@@ -1,16 +1,22 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 
 from database import Base
 
 
-# User describes the users table.
+# Post describes the post table.
+class Post(Base):
+    __tablename__ = "posts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, unique=False, index=True, nullable=False)
+    body = Column(String, nullable=False)
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+
 class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-
-    # Each email must be unique because users log in with email.
     email = Column(String, unique=True, index=True, nullable=False)
-
-    # Store the hashed password, never the original password.
     hashed_password = Column(String, nullable=False)
