@@ -1,4 +1,5 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, field_validator, Field
+from typing import Literal
 
 
 # Request body for registration.
@@ -26,3 +27,15 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str
+
+class PostCreate(BaseModel):
+    title: str
+    body: str
+    expires_at: AwareDatetime
+    topics: list[Literal["Politics", "Health", "Sport", "Tech"]] = Field(min_length=1, max_length=4)
+    @field_validator("title", "body")     
+    @classmethod                     
+    def not_blank(cls, value):      
+        if not value.strip():         
+            raise ValueError("must not be blank")   
+        return value             

@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
-
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy.orm import relationship
 from database import Base
 
 
@@ -13,6 +13,16 @@ class Post(Base):
     author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
+    topics = relationship("PostTopic", backref="post", cascade="all, delete-orphan")
+
+class PostTopic(Base):
+    __tablename__ = "post_topics"
+
+    id = Column(Integer, primary_key=True, index=True)
+    post_id = Column(Integer, ForeignKey("posts.id"), nullable=False)
+    topic = Column(String, nullable=False)
+
+    __table_args__ = (UniqueConstraint('post_id', 'topic', name='_post_topic_uc'),)
 
 class User(Base):
     __tablename__ = "users"
