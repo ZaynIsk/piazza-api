@@ -24,7 +24,10 @@ def post_to_dict(db_post, now):
         "created_at": created_at.isoformat(),
         "expires_at": expires_at.isoformat(),
         "topics": [topic.topic for topic in db_post.topics],
-        "status": "Expired" if expires_at <= now else "Live"
+        "status": "Expired" if expires_at <= now else "Live",
+        "likes": sum(1 for reaction in db_post.reactions if reaction.reaction_type == "like"),
+        "dislikes": sum(1 for reaction in db_post.reactions if reaction.reaction_type == "dislike"),
+        "comments": [{"id": comment.id, "user_id": comment.user_id, "body": comment.body, "created_at": comment.created_at.isoformat()} for comment in db_post.comments]
     }
 @router.post("", status_code=201)
 def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
@@ -53,3 +56,11 @@ def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current
     db.refresh(db_post) 
 
     return post_to_dict(db_post, now)
+
+@router.get("/{post_id}")
+def get_post(post_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    db_post = db.query(models.Post).filter(models.Post.id == post_id).first()
+    if db_post is None:
+        raise HTTPException(status_code=404, detail="Post not found")
+    now = utc_now()
+    return post_to_dict(db_post, now)    
