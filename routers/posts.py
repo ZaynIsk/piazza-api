@@ -111,3 +111,34 @@ def react_to_post(post_id: int, reaction: schemas.ReactionCreate, db: Session = 
     db.commit()
     db.refresh(db_post)
     return post_to_dict(db_post, now)
+
+@router.post("/{post_id}/comments", status_code=201)
+def add_comment_to_post(post_id: int, comment: schemas.CommentCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    db_post = db.query(models.Post).filter(models.Post.id == post_id).first()
+    if db_post is None:
+        raise HTTPException(status_code=404, detail="Post not found")
+    now = utc_now()
+    expires_at = db_post.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at <= now:
+        raise HTTPException(status_code=409, detail="Post is expired, cannot add comment")
+    
+    new_comment = models.Comment(
+        post_id=post_id,
+        user_id=current_user.id,
+        body=comment.body,
+        created_at=now
+    )
+    db.add(new_comment)
+
+    db.commit()
+    db.refresh(new_comment)
+    return {
+        "id": new_comment.id,
+        "post_id": new_comment.post_id,
+        "user_id": new_comment.user_id,
+        "body": new_comment.body,
+        "created_at": new_comment.created_at.isoformat()
+    }      
+          

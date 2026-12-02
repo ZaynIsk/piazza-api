@@ -43,3 +43,14 @@ class PostCreate(BaseModel):
 
 class ReactionCreate(BaseModel):
     value: Literal["like", "dislike"]
+
+
+class CommentCreate(BaseModel):
+    body: str
+
+    @field_validator("body")
+    @classmethod
+    def not_blank(cls, value):
+        if not value.strip():
+            raise ValueError("must not be blank")
+        return value
