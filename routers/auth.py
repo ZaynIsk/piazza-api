@@ -18,8 +18,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     if existing_user is not None:
         raise HTTPException(status_code=409, detail="Email already registered")
 
-    # Create a database user.
-    # The password is hashed before it is stored.
+
     db_user = models.User(
         email=user.email,
         hashed_password=hash_password(user.password)
