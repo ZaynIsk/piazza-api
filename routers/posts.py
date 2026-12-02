@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-
+from typing import Literal
 import models
 from security import get_current_user
 from datetime import timezone
@@ -39,7 +39,7 @@ def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current
     db_post = models.Post(
         title=post.title,
         body=post.body,
-        expires_at=post.expires_at,
+        expires_at=post.expires_at.astimezone(timezone.utc),
         created_at=now,
         author_id=current_user.id
     )
@@ -64,3 +64,50 @@ def get_post(post_id: int, db: Session = Depends(get_db), current_user: models.U
         raise HTTPException(status_code=404, detail="Post not found")
     now = utc_now()
     return post_to_dict(db_post, now)    
+
+@router.get("")
+def get_posts(topic: Literal["Politics", "Health", "Sport", "Tech"] | None = None, status: Literal["Live", "Expired"] | None = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    now = utc_now()
+    db_posts = db.query(models.Post)
+
+    if topic is not None:
+        db_posts = db_posts.join(models.PostTopic).filter(models.PostTopic.topic == topic)
+
+    if status is not None:
+        if status == "Live":
+            db_posts = db_posts.filter(models.Post.expires_at > now)
+        elif status == "Expired":
+            db_posts = db_posts.filter(models.Post.expires_at <= now)
+
+    return [post_to_dict(db_post, now) for db_post in db_posts] 
+
+@router.put("/{post_id}/reaction")
+def react_to_post(post_id: int, reaction: schemas.ReactionCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    db_post = db.query(models.Post).filter(models.Post.id == post_id).first()
+    if db_post is None:
+        raise HTTPException(status_code=404, detail="Post not found")
+    now = utc_now()
+    expires_at = db_post.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at <= now:
+        raise HTTPException(status_code=409, detail="Post is expired, cannot react")
+    if db_post.author_id == current_user.id:
+        raise HTTPException(status_code=403, detail="Cannot react to your own post")
+    
+
+    existing_reaction = db.query(models.Reaction).filter(models.Reaction.post_id == post_id, models.Reaction.user_id == current_user.id).first()
+
+    if existing_reaction is not None:
+        existing_reaction.reaction_type = reaction.value
+    else:
+        new_reaction = models.Reaction(
+            post_id=post_id,
+            user_id=current_user.id,
+            reaction_type=reaction.value
+        )
+        db.add(new_reaction)
+
+    db.commit()
+    db.refresh(db_post)
+    return post_to_dict(db_post, now)

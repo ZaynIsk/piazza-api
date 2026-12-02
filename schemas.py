@@ -39,3 +39,7 @@ class PostCreate(BaseModel):
         if not value.strip():         
             raise ValueError("must not be blank")   
         return value             
+
+
+class ReactionCreate(BaseModel):
+    value: Literal["like", "dislike"]
