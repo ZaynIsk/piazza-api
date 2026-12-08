@@ -1,8 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
+PASSWORD = "secret123"
+
 def test_post_expires_when_clock_moves(client, clock):
     # Register a user and log in
-    user = {"email": "test@example.com", "password": "password"}
+    user = {"email": "test@example.com", "password": PASSWORD}
     response = client.post("/auth/register", json=user)
     assert response.status_code == 201
 
