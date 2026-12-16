@@ -11,4 +11,52 @@ pytest to run automated tests along the development process
 Docker that packages the app in one container under a unifrom OS
 Kubernetes to run the container on Google Cloud
 
+SETUP
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
+RUN
+source .venv/bin/activate
+export JWT_SECRET="<xx>"
+uvicorn main:app --reload
+
+Endpoint List 
+
+ Method | Path | Token? | Success | Description |
+|--------|------|--------|---------|-------------|
+| GET | `/health` | No | 200 | Checks the app is running |
+| POST | `/auth/register` | No | 201 | Creates an account |
+| POST | `/auth/login` | No | 200 | Returns the JWT token |
+| GET | `/profile/me` | No | 200 | The logged in-user|
+| POST | `/posts` | Yes | 201 | Creates a post|
+| GET | `/posts` | Yes | 200| Gets posts with optional topic / status split|
+| POST | `/post/{post_id}` | Yes | 200 | Individual posts with status + comments |
+| POST | `/post/{post_id}/reaction` | Yes | 200 | Like or dislike |
+| POST | `/post/{post_id}/comments` | Yes | 201 | Comment on a live post |
+| GEt | `/post/{post_id}/most-active` | Yes | 200 | Shows live post with highest likes + dislikes |
+
+
+
+# # DOCKER: 
+A published image onto docker hub under the name zaynisk/piazza-api:v1
+Image is run from the project folder: docker build -t zaynisk/piazza-api:v1 .
+Digest: sha256:c5ddcf5e95a9ac288d2f3aff79ad669fe68ae835823c4814881070a45fbc55c5
+.dockerignore keeps .venv, .env and tests out of the image
+
+# Config
+JWT_SECRET is required and never baked into the image 
+DATABASE_PATH: defaults to /data/piazza.db in the container
+.env.example signals the format
+
+
+docker run -d --name piazza -p 80:8000 \
+  -e JWT_SECRET="<secret>" \
+  -v piazza-data:/data \
+  zaynisk/piazza-api:v1
+
+d runs the background
+--name piazza gives the container a name 
+-p 80:8000 is the machines port 
+-e JWT_SECRET=x passes the secret at run time 
+-v piazza-data:/data stores the database on a named volume
