@@ -9,6 +9,7 @@ from security import create_access_token, hash_password, verify_password
 
 router = APIRouter()
 
+#Authentication app with a hashed password 
 
 @router.post("/register", response_model=schemas.UserResponse, status_code=201)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
@@ -35,6 +36,7 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     return db_user
 
 
+#Post to authenticate a s
 @router.post("/login", response_model=schemas.TokenResponse)
 def login(user_login: schemas.UserLogin, db: Session = Depends(get_db)):
     # Find the user by email.

@@ -9,6 +9,8 @@ from clock import utc_now
 from sqlalchemy.orm import Session
 
 router = APIRouter()
+
+#
 def post_to_dict(db_post, now):
     expires_at = db_post.expires_at
     if expires_at.tzinfo is None:
@@ -57,6 +59,7 @@ def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current
 
     return post_to_dict(db_post, now)
 
+#Get function for data on a post 
 @router.get("/{post_id}")
 def get_post(post_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     db_post = db.query(models.Post).filter(models.Post.id == post_id).first()
@@ -66,6 +69,7 @@ def get_post(post_id: int, db: Session = Depends(get_db), current_user: models.U
     return post_to_dict(db_post, now)    
 
 @router.get("")
+#Gets a post with topic(s) and status 
 def get_posts(topic: Literal["Politics", "Health", "Sport", "Tech"] | None = None, status: Literal["Live", "Expired"] | None = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     now = utc_now()
     db_posts = db.query(models.Post)
@@ -81,6 +85,7 @@ def get_posts(topic: Literal["Politics", "Health", "Sport", "Tech"] | None = Non
 
     return [post_to_dict(db_post, now) for db_post in db_posts] 
 
+#A reaction function for reactions (Likes and Dislikes)
 @router.put("/{post_id}/reaction")
 def react_to_post(post_id: int, reaction: schemas.ReactionCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     db_post = db.query(models.Post).filter(models.Post.id == post_id).first()
@@ -112,6 +117,7 @@ def react_to_post(post_id: int, reaction: schemas.ReactionCreate, db: Session = 
     db.refresh(db_post)
     return post_to_dict(db_post, now)
 
+#A post function for comments saving daya of new comments 
 @router.post("/{post_id}/comments", status_code=201)
 def add_comment_to_post(post_id: int, comment: schemas.CommentCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     db_post = db.query(models.Post).filter(models.Post.id == post_id).first()

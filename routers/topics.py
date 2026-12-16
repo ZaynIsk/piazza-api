@@ -13,6 +13,8 @@ from routers.posts import post_to_dict
 
 router = APIRouter()
 
+
+#Function for most- active posts based on topic and status (Live or Expired)
 @router.get("/{topic}/most-active")
 def get_most_active_posts(topic: Literal["Politics", "Sport", "Health", "Tech"], db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     now = utc_now()
