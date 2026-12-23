@@ -19,7 +19,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: piazza
-          image: zaynisk/piazza-api:v1
+          image: zaynisk/piazza-api:v2
           ports:
             - name: http
               containerPort: 8000
