@@ -39,8 +39,8 @@ Endpoint List
 
 
 # # DOCKER: 
-A published image onto docker hub under the name zaynisk/piazza-api:v1
-Image is run from the project folder: docker build -t zaynisk/piazza-api:v1 .
+A published image onto docker hub under the name zaynisk/piazza-api:v2
+Image is run from the project folder: docker build -t zaynisk/piazza-api:v2 .
 Digest: sha256:c5ddcf5e95a9ac288d2f3aff79ad669fe68ae835823c4814881070a45fbc55c5
 .dockerignore keeps .venv, .env and tests out of the image
 
@@ -60,3 +60,6 @@ d runs the background
 -p 80:8000 is the machines port 
 -e JWT_SECRET=x passes the secret at run time 
 -v piazza-data:/data stores the database on a named volume
+
+curl http://localhost/health returns the health message
+open http://<server-ip>/docs in a browser
