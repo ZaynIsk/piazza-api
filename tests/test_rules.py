@@ -36,3 +36,4 @@ def test_reaction_counts():
     result = post_to_dict(make_fake_post(reactions=["like", "like", "dislike"]), EXPIRY - timedelta(seconds=100))
     assert result["likes"] == 2
     assert result["dislikes"] == 1
+

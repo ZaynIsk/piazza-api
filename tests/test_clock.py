@@ -26,3 +26,5 @@ def test_post_expires_when_clock_moves(client, clock):
     response = client.get(f"/posts/{post_id}", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert response.json()["status"] == "Expired"
+
+
