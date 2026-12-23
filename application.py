@@ -14,7 +14,7 @@ def create_app(db_engine=engine):
     app.include_router(topics.router, prefix="/topics")
     @app.get("/")
     def home():
-        return {"message": "Piazza is running"}
+        return {"message": "Piazza v2 is running"}
 
     @app.get("/health")
     def health():
