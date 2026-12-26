@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from database import Base
 
 
-# Post describes the post table.
+# Posts and their expiry.
 class Post(Base):
     __tablename__ = "posts"
 

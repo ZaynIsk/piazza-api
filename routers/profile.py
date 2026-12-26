@@ -5,12 +5,10 @@ from security import get_current_user
 
 router = APIRouter()
 
-#Creates profile get function 
 @router.get("/me")
 def get_profile(current_user: models.User = Depends(get_current_user)):
-    # This function only runs if get_current_user returns a valid user.
+    # Return only public identity fields.
     return {
         "id": current_user.id,
         "email": current_user.email
     }
-

@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 
-#
 def post_to_dict(db_post, now):
+    # Normalize stored timestamps.
     expires_at = db_post.expires_at
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=timezone.utc)
@@ -34,6 +34,7 @@ def post_to_dict(db_post, now):
 @router.post("", status_code=201)
 def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     now = utc_now()
+    # Do not create already-expired posts.
     if post.expires_at <= now:
         raise HTTPException(status_code=422, detail="expires_at must be in the future")
 
@@ -46,6 +47,7 @@ def create_post(post: schemas.PostCreate, db: Session = Depends(get_db), current
         author_id=current_user.id
     )
 
+    # Store each topic once.
     for topic in set(post.topics):
         db_post_topic = models.PostTopic(
              post=db_post,

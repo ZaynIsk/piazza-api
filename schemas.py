@@ -2,20 +2,19 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, field_valid
 from typing import Literal
 
 
-# Request body for registration.
+# Registration payload.
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
 
 
-# Request body for login.
+# Login payload.
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
 
-# Response body for a user.
-# Notice that the password is not included.
+# Public user response.
 class UserResponse(BaseModel):
     id: int
     email: EmailStr
@@ -23,7 +22,7 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# Response body returned after login.
+# Login token response.
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str

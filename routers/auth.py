@@ -9,11 +9,9 @@ from security import create_access_token, hash_password, verify_password
 
 router = APIRouter()
 
-#Authentication app with a hashed password 
-
 @router.post("/register", response_model=schemas.UserResponse, status_code=201)
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    # Check whether another user already has this email.
+    # Reject duplicate email addresses.
     existing_user = db.query(models.User).filter(models.User.email == user.email).first()
 
     if existing_user is not None:

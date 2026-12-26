@@ -11,7 +11,7 @@ import os
 import jwt
 from pwdlib import PasswordHash
 
-# Read the same secret on each restart; never commit its value.
+# Shared JWT secret.
 SECRET_KEY = os.environ["JWT_SECRET"]
 if len(SECRET_KEY) < 32:
     raise RuntimeError("JWT_SECRET must contain at least 32 characters")
@@ -20,7 +20,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 # HTTPBearer tells FastAPI to expect an Authorization: Bearer <token> header.
 bearer_scheme = HTTPBearer(auto_error=False)
-# pwdlib uses Argon2 to hash and verify passwords.
+# Argon2 password context.
 password_context = PasswordHash.recommended()
 
 

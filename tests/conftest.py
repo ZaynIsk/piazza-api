@@ -18,6 +18,7 @@ from database import get_db
 
 @pytest.fixture
 def client(tmp_path):
+    # Each test gets a fresh SQLite database.
     engine = create_engine(
         f"sqlite:///{tmp_path / 'auth-test.db'}",
         connect_args={"check_same_thread": False},
