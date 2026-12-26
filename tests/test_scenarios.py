@@ -62,7 +62,7 @@ def test_tc04_to_tc06_tech_posts(client, clock):
     mary_test = make_post(client, mary, clock, "Mary's Tech Post", "Tech", 120)
 
 
-def test_tc07_to_tc20(client,clock):
+def test_tc07_to_tc13(client, clock):
     olga, nick, mary, nestor, olga_test, nick_test, mary_test = setup_tech_posts(client, clock)
     # Tech browsing returns 3 posts with no initial reactions
     response = client.get("posts?topic=Tech", headers=olga)
@@ -111,6 +111,16 @@ def test_tc07_to_tc20(client,clock):
     assert response.json()["dislikes"] == 1
     assert len(response.json()["comments"]) == 4
 
+
+def test_tc14_to_tc20(client, clock):
+    olga, nick, mary, nestor, olga_test, nick_test, mary_test = setup_tech_posts(client, clock)
+
+    # Set up reactions required for TC20.
+    client.put(f"/posts/{mary_test['id']}/reaction", json={"value": "like"}, headers=nick)
+    client.put(f"/posts/{mary_test['id']}/reaction", json={"value": "like"}, headers=olga)
+    client.put(f"/posts/{nick_test['id']}/reaction", json={"value": "like"}, headers=nestor)
+    client.put(f"/posts/{mary_test['id']}/reaction", json={"value": "dislike"}, headers=nestor)
+
     #TC014: Nestor creates a Health post
     nestor_health_post = make_post(client, nestor, clock, "Nestor's Health Post", "Health", 10)
     assert nestor_health_post["status"] == "Live"
@@ -145,7 +155,5 @@ def test_tc07_to_tc20(client,clock):
     response = client.get("/topics/Tech/most-active", headers=olga)
     assert response.status_code == 200
     assert response.json()[0]["id"] == mary_test["id"]
-
-
 
 
