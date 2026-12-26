@@ -24,7 +24,7 @@ def test_post_is_live_before_expiry():
     assert result["status"] == "Live"
 
 
-def test_post_is_live_at_expiry():
+def test_post_is_live_at_exactly_expiry():
     result = post_to_dict(make_fake_post(), EXPIRY )
     assert result["status"] == "Expired"
 

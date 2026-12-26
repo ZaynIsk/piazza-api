@@ -36,14 +36,22 @@ def test_profile_requires_token(client):
 def test_invalid_data(client):
     # Test registration with invalid data
     response = client.post("/auth/register", json={"email": "invalid", "password": "123"})
-    assert response.status_code == 422  # Unprocessable Entity    
+    assert response.status_code == 422   
 
 def test_duplicate_registration(client):
     # Register the user for the first time
     response1 = client.post("/auth/register", json=USER)
     assert response1.status_code == 201
 
-    # Attempt to register the same user again
     response2 = client.post("/auth/register", json=USER)
-    assert response2.status_code == 409  # Conflict
+    assert response2.status_code == 409  
     assert response2.json() == {"detail": "Email already registered"}
+
+def test_invalid_token_is_rejected(client):
+    response = client.get(
+        "/profile/me",
+        headers={"Authorization": "Bearer invalid-token"}
+    )
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid token"
